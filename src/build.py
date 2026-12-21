@@ -6,6 +6,8 @@ from site_data import *
 
 HERE = pathlib.Path(__file__).parent
 OUT = HERE.parent / "dist"
+import hashlib
+VER = hashlib.md5(((HERE / "style.css").read_bytes() + (HERE / "build.py").read_bytes())).hexdigest()[:8]
 e = html.escape
 C = CLUB
 
@@ -96,11 +98,11 @@ def page(fname, title, desc, body, active=None):
 <title>{e(title)} | {e(C["name"])}</title><meta name="claude:search" content="Website for a youth soccer club, one page of a multi-page site with a sticky navigation bar, mint, black and silver design, program information, fees, events and contact details. Also known as a club or sports organization website."><meta name="description" content="{e(desc)}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css"></head><body>
+<link rel="stylesheet" href="css/style.css?v={VER}"></head><body>
 {header(active or fname)}
 <main id="main">{body}</main>
 {footer()}
-<script src="js/site.js"></script><script src="js/social.js"></script><script src="js/weather.js" defer></script></body></html>'''
+<script src="js/site.js?v={VER}"></script><script src="js/social.js?v={VER}"></script><script src="js/weather.js?v={VER}" defer></script></body></html>'''
     (OUT / fname).write_text(doc, encoding="utf-8")
 
 
