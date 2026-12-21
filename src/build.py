@@ -190,7 +190,7 @@ home = f'''
 <div class="logos" style="margin-top:24px">{leagues}</div></div></section>
 
 <section class="alt" id="feed"><div class="wrap"><span class="eyebrow">Latest from the club</span><h2>On the feed</h2>
-<div class="ptabs" role="tablist" aria-label="Filter posts"><button role="tab" aria-selected="true" data-f="all">All</button><button role="tab" aria-selected="false" data-f="facebook">Facebook</button><button role="tab" aria-selected="false" data-f="instagram">Instagram</button><button role="tab" aria-selected="false" data-f="blog">Blog</button></div>
+<div class="ptabs" role="tablist" aria-label="Filter posts"><button role="tab" aria-selected="true" data-f="all">All</button><button role="tab" aria-selected="false" data-f="instagram">Instagram</button><button role="tab" aria-selected="false" data-f="blog">Blog</button></div>
 <div class="car"><button class="cbtn prev" aria-label="Previous posts">&#8249;</button><div class="track" id="posts" tabindex="0" aria-label="Recent social posts"></div><button class="cbtn next" aria-label="Next posts">&#8250;</button></div>
 <script type="application/json" id="posts-data">{json.dumps({"posts": POSTS + BLOG_CARDS, "feeds": FEEDS}).replace("</", "<\\/")}</script>
 </div></section>
@@ -664,7 +664,7 @@ function norm(p,k){return{platform:k,url:p.permalink||p.url||"",img:p.mediaUrl||
 function fmt(d){if(!d)return"";var x=new Date(d);return isNaN(x)?"":x.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});}
 function card(p){
  if(p.embed){var d=document.createElement("div");d.className="post fbembed";
-  var fr=document.createElement("iframe");fr.src=p.embed;fr.title="Seminole United on "+(NAMES[p.platform]||"social media");fr.loading="lazy";fr.setAttribute("allow","encrypted-media");d.appendChild(fr);
+  var fr=document.createElement("iframe");fr.src=p.embed;fr.title="Seminole United on "+(NAMES[p.platform]||"social media");fr.loading="lazy";fr.setAttribute("allow","encrypted-media");fr.setAttribute("scrolling","no");d.appendChild(fr);
   var l=document.createElement("a");l.href=p.url;l.target="_blank";l.rel="noopener";l.textContent="Open on "+(NAMES[p.platform]||"site")+" \u2192";d.appendChild(l);return d;}
  var a=document.createElement("a");a.className="post "+p.platform;a.href=p.url||"#";if(/^https?:/.test(p.url||"")){a.target="_blank";a.rel="noopener";}
  var m=document.createElement("div");m.className="pmedia";

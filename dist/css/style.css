@@ -547,3 +547,8 @@ tr.grp td{background:var(--mint);color:var(--black);font-weight:700}
 .bawrap input[type=range]{position:absolute;inset:0;z-index:4;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
 .bawrap:focus-within{outline:3px solid var(--mint-d,#2a7650);outline-offset:2px}
 @media(max-width:900px){.bagrid{grid-template-columns:1fr}}
+/* feed: embeds size themselves to the post, no inner scrollbar */
+.track{align-items:flex-start}
+.post.fbembed iframe{height:760px;overflow:hidden}
+/* feed embeds: fixed square-ish height, same on every card */
+.post.fbembed iframe{height:auto;aspect-ratio:1/1;overflow:hidden}

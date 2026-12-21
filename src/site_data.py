@@ -121,12 +121,10 @@ def _fb(u):
 def _ig(code, kind):
     u = f"https://www.instagram.com/{kind}/{code}/"
     return {"platform": "instagram", "url": u, "embed": u + "embed/"}
-# Hand-picked posts. To change the carousel, swap these links.
-FB_LINKS = ["https://www.facebook.com/share/p/18AT5YZTQJ/",
-            "https://www.facebook.com/share/p/1AYszp2Ep9/",
-            "https://www.facebook.com/share/p/1A296VEeAG/"]
-IG_LINKS = [("DgsZhOWhhID", "reel"), ("DgmNFuAmxiF", "p"), ("DfaWxYcoUxj", "reel")]
-POSTS = [x for pair in zip([_fb(u) for u in FB_LINKS], [_ig(c, k) for c, k in IG_LINKS]) for x in pair]
+# Hand-picked posts (newest first). To change the carousel, swap these Instagram links.
+IG_LINKS = [("DgxgCedOax-", "p"), ("DgsZhOWhhID", "reel"), ("DgmNFuAmxiF", "p"), ("DfaWxYcoUxj", "reel"),
+            ("DfDXEUKAcFB", "p"), ("De4YDk2IeJW", "reel"), ("De4VBcyxGev", "p")]
+POSTS = [_ig(c, k) for c, k in IG_LINKS]
 
 # Coaches. group: boys / girls / gk (goalkeeping, both programs). director=True floats to the top.
 # Bios are short paraphrases of the old site; photos are not included yet (cards show initials).
