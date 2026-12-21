@@ -64,15 +64,13 @@ FEE_NOTES = [
 
 # (name, url). Leave url empty to show the name without a link.
 LEAGUES = [
-    ("MLS NEXT", "https://www.mlssoccer.com/mlsnext/"),
-    ("ECNL", "https://theecnl.com/"),
-    ("ECNL Regional League", "https://theecnl.com/"),
-    ("NAL", "https://www.nationalacademyleague.com/"),
-    ("Florida Academy League", ""),
-    ("Florida Premier League", "https://usclubsoccer.org/florida-club-leagues-npl-division/"),
-    ("CFPL", ""),
-    ("GCF", "https://gcfsoccer.com/"),
-    ("US Soccer", "https://www.ussoccer.com/"),
+    ("MLS NEXT", "https://www.mlssoccer.com/mlsnext/", "img/leagues/mls-next.png"),
+    ("ECNL", "https://theecnl.com/", "img/leagues/ecnl.png"),
+    ("ECNL Regional League", "https://theecnl.com/", "img/leagues/ecnl-rl.png"),
+    ("National Academy League", "https://www.nationalacademyleague.com/", "img/leagues/nal.png"),
+    ("Florida Academy League", "", "img/leagues/fal.png"),
+    ("Central Florida Premier League", "", "img/leagues/cfpl.png"),
+    ("Greater Central Florida", "https://gcfsoccer.com/", "img/leagues/gcf.png"),
 ]
 
 FACILITIES = [
@@ -88,9 +86,7 @@ FACILITIES = [
 SOCIAL = [
     ("Facebook", "@SeminoleUnited", "https://facebook.com/SeminoleUnited", False),
     ("Instagram", "@seminoleutd1975", "https://instagram.com/seminoleutd1975", False),
-    ("X", "Coming soon", "", True),
     ("Blog", "Club news", "blog.html", False),
-    ("YouTube", "Coming soon", "", True),
     ("TikTok", "", "", False),
 ]
 
@@ -111,8 +107,7 @@ FEEDS = {"instagram": "", "facebook": ""}
 # ---- Social accounts and live-embed links (saved for later) ----
 # Facebook page:   https://www.facebook.com/SeminoleUnited
 # Instagram page:  https://www.instagram.com/seminoleutd1975
-# Live embeds (not used right now, the carousel shows sample cards instead). To switch back, put these two lines
-# at the top of POSTS and delete the sample cards:
+# Live embeds are used in POSTS below (Facebook page plugin + Instagram profile embed).
 #   {"platform": "facebook",  "url": FB_PAGE, "embed": FB_EMBED},
 #   {"platform": "instagram", "url": IG_PAGE, "embed": IG_EMBED},
 FB_PAGE = "https://www.facebook.com/SeminoleUnited"
@@ -121,16 +116,8 @@ FB_EMBED = ("https://www.facebook.com/plugins/page.php?href=" + FB_PAGE.replace(
 IG_PAGE = "https://www.instagram.com/seminoleutd1975"
 IG_EMBED = IG_PAGE + "/embed/"
 POSTS = [
-    {"platform": "facebook", "url": FB_PAGE, "img": "", "date": "", "sample": True,
-     "caption": "Game-day photos and club announcements from Facebook will appear here."},
-    {"platform": "instagram", "url": IG_PAGE, "img": "", "date": "", "sample": True,
-     "caption": "Your latest Instagram posts will appear here, newest first."},
-    {"platform": "facebook", "url": FB_PAGE, "img": "", "date": "", "sample": True,
-     "caption": "Tryout news, schedules and event reminders show up in this carousel."},
-    {"platform": "instagram", "url": IG_PAGE, "img": "", "date": "", "sample": True,
-     "caption": "Add a feed URL in site_data.py to replace these sample cards with real posts."},
-    {"platform": "facebook", "url": FB_PAGE, "img": "", "date": "", "sample": True,
-     "caption": "Each card links back to the original post."},
+    {"platform": "facebook",  "url": FB_PAGE, "embed": FB_EMBED},
+    {"platform": "instagram", "url": IG_PAGE, "embed": IG_EMBED},
 ]
 
 # Coaches. group: boys / girls / gk (goalkeeping, both programs). director=True floats to the top.

@@ -1,7 +1,7 @@
 import re
 #!/usr/bin/env python3
 """Builds the static site into ../dist.  Usage: python3 build.py"""
-import html, shutil, pathlib, json
+import html, shutil, pathlib, json, re
 from site_data import *
 
 HERE = pathlib.Path(__file__).parent
@@ -10,18 +10,20 @@ e = html.escape
 C = CLUB
 
 NAV = [
-    ("Club Info", "club.html", [("Coaches", "club.html#coaches"), ("Leadership & Staff", "club.html#staff"), ("Board of Directors", "club.html#board")]),
-    ("Programs", "competitive.html", [("Competitive", "competitive.html"), ("Roots (Futures & Rec)", "roots.html")]),
-    ("Events", "play6.html", [("Play6 Winter League", "play6.html"), ("Legacy Cup", "legacy-cup.html")]),
+    ("Club Info", None, [("We Are United", "club.html"), ("Coaches", "coaches.html"),
+                         ("Leadership & Staff", "leadership.html"), ("Board of Directors", "board.html")]),
+    ("Programs", None, [("Competitive", "competitive.html"), ("Roots (Futures & Rec)", "roots.html"), ("Team Assignments", "team-assignments.html")]),
+    ("Resources", None, [("Everything You Need", "resources.html"), ("Club & Team Fees", "fees.html"), ("Uniforms", "uniforms.html"), ("Age Groups", "age-groups.html"),
+                         ("Volunteer Program", "volunteer.html"), ("Facilities", "facilities.html"), ("Weather Policy", "weather.html"), ("Become a Sponsor", "sponsor.html")]),
+    ("Events", None, [("Play6 Winter League", "play6.html"), ("Legacy Cup", "legacy-cup.html")]),
     ("Blog", "blog.html", []),
-    ("Resources", "resources.html", [("Club & Team Fees", "resources.html#fees"), ("Uniforms", "resources.html#uniforms"), ("Age Groups", "resources.html#age-groups"),
-                                      ("Volunteer Program", "resources.html#volunteer"), ("Facilities", "resources.html#facilities"),
-                                      ("Weather Policy", "resources.html#weather")]),
     ("Contact", "contact.html", []),
 ]
 
 def crest(cls="mark", text=True):
-    return f'<img class="{cls}" src="img/crest.png" alt="Seminole United crest" width="480" height="685">'
+    src = "img/crest.png" if cls == "hero-crest" else "img/crest-sm.png"
+    dims = ("480", "685") if cls == "hero-crest" else ("160", "228")
+    return f'<img class="{cls}" src="{src}" alt="Seminole United crest" width="{dims[0]}" height="{dims[1]}">'
 
 MARK = crest("mark")
 
@@ -55,11 +57,15 @@ def social_links():
 def header(active):
     items = []
     for label, href, subs in NAV:
-        cur = ' aria-current="page"' if active == href else ""
+        pages = {href} | {h.split("#")[0] for _, h in subs}
+        cur = ' aria-current="page"' if active in pages else ""
         sub = ""
         if subs:
-            sub = '<ul class="dd">' + "".join(f'<li><a href="{h}">{e(t)}</a></li>' for t, h in subs) + "</ul>"
-        items.append(f'<li><a class="top" href="{href}"{cur}>{e(label)}</a>{sub}</li>')
+            sub = f'<ul class="dd{" dd-first" if href is None and label not in ("Programs", "Events") else ""}{" dd-last" if label == "Resources" else ""}">' + "".join(f'<li><a href="{h}">{e(t)}</a></li>' for t, h in subs) + "</ul>"
+        if href is None:
+            items.append(f'<li class="hasdd"><button class="top" type="button" aria-haspopup="true" aria-expanded="false"{cur}>{e(label)}<span class="car" aria-hidden="true"></span></button>{sub}</li>')
+        else:
+            items.append(f'<li><a class="top" href="{href}"{cur}>{e(label)}</a>{sub}</li>')
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap bar">
 <a class="brand" href="index.html">{MARK}<span>{e(C["name"])}<small>Since {C["since"]}</small></span></a>
@@ -67,6 +73,7 @@ def header(active):
 <nav class="nav" id="nav" aria-label="Main"><ul>{"".join(items)}</ul>
 <div class="footsoc hsoc">{social_links()}</div>
 <a class="btn sm" href="{e(C["register_url"])}" rel="noopener">Register</a></nav>
+<a class="wxnav" id="wxnav" href="weather.html" aria-label="Current weather at the soccer complex"></a>
 </div></header>'''
 
 
@@ -76,7 +83,7 @@ def footer():
 <div><div class="fbrand">{crest("foot-crest")}<div class="ftxt"><h4>{e(C["name"])}</h4><p class="ftag">Built on Legacy. Rooted in Community.<br>Driven by Purpose.<br><span>Sanford, Florida · Since {C["since"]}</span></p></div></div>
 <p class="footsoc">{social_links()}</p></div>
 <div><h4>Programs</h4><ul><li><a href="competitive.html">Competitive</a></li><li><a href="roots.html">Roots</a></li><li><a href="play6.html">Play6 Winter League</a></li><li><a href="legacy-cup.html">Legacy Cup</a></li></ul></div>
-<div><h4>Resources</h4><ul><li><a href="resources.html#fees">Fees</a></li><li><a href="resources.html#facilities">Facilities</a></li><li><a href="resources.html#weather">Weather policy</a></li><li><a href="club.html">Coaches &amp; staff</a></li></ul></div>
+<div><h4>Resources</h4><ul><li><a href="fees.html">Fees</a></li><li><a href="facilities.html">Facilities</a></li><li><a href="weather.html">Weather policy</a></li><li><a href="club.html">Coaches &amp; staff</a></li></ul></div>
 <div><h4>Contact</h4><ul><li><a href="tel:{C["phone"].replace("-","")}">{C["phone"]}</a></li><li><a href="mailto:{C["email"]}">{C["email"]}</a></li><li>{e(C["address"])}</li></ul></div>
 </div>
 <div class="legal"><span>&copy; 2026 {e(C["legal"])}</span><a href="privacy.html">Privacy Policy</a></div>
@@ -85,7 +92,7 @@ def footer():
 
 def page(fname, title, desc, body, active=None):
     doc = f'''<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="favicon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="{e(C["name"])}"><meta property="og:title" content="{e(title)} | {e(C["name"])}">
 <title>{e(title)} | {e(C["name"])}</title><meta name="claude:search" content="Website for a youth soccer club, one page of a multi-page site with a sticky navigation bar, mint, black and silver design, program information, fees, events and contact details. Also known as a club or sports organization website."><meta name="description" content="{e(desc)}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -93,7 +100,7 @@ def page(fname, title, desc, body, active=None):
 {header(active or fname)}
 <main id="main">{body}</main>
 {footer()}
-<script src="js/site.js"></script><script src="js/social.js"></script></body></html>'''
+<script src="js/site.js"></script><script src="js/social.js"></script><script src="js/weather.js" defer></script></body></html>'''
     (OUT / fname).write_text(doc, encoding="utf-8")
 
 
@@ -131,20 +138,27 @@ BLOG_CARDS = [{"platform": "blog", "url": f'blog-{p["slug"]}.html', "caption": p
 # ---------- HOME ----------
 chips = "".join(ev(d, cls="chip") for d in PLAY6["dates"])
 stats = "".join(f'<div class="stat"><b>{n}</b><span>{l}</span></div>' for n, l in STATS)
-leagues = "".join((f'<a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a>' if u else f"<span>{e(n)}</span>") for n, u in LEAGUES)
+def _lg(t):
+    n, u = t[0], t[1]
+    img = f'<img src="{t[2]}" alt="" height="26" loading="lazy">' if len(t) > 2 else ""
+    inner = f'{img}<span class="lgn">{e(n)}</span>' if img else e(n)
+    cls = ' class="hasimg"' if img else ""
+    return f'<a{cls} href="{e(u)}" target="_blank" rel="noopener">{inner}</a>' if u else f'<span{cls}>{inner}</span>'
+leagues = "".join(_lg(t) for t in LEAGUES)
 home = f'''
 <section class="hero on-dark">{PITCH}{crest("hero-crest")}<div class="wrap">
 <span class="badge">Legacy since {C["since"]} &middot; Sanford, FL</span>
 <h1>Built on legacy.<br>Rooted in community.<br><span>Driven by purpose.</span></h1>
 <p class="lead">Competitive and recreational youth soccer, from first kicks at 18 months to college and pro pathways.</p>
 <div class="cta"><a class="btn" href="{e(C["register_url"])}" rel="noopener">Register now</a><a class="btn ghost" href="#programs">Find your program</a></div>
+<a class="wxpill" id="wx" href="weather.html" hidden aria-live="polite"></a>
 </div></section>
 
 <section><div class="wrap"><div class="promo">
-<div><span class="eyebrow" style="color:var(--navy)">Now open &middot; Winter 6v6 League</span><h2>Seminole United Play6</h2>
+<div><span class="eyebrow" style="color:var(--black)">Now open &middot; Winter 6v6 League</span><h2>Seminole United Play6</h2>
 <p>For players {e(PLAY6["ages"])}. Sign up on your own or tell us your team preference and teammates.</p>
 <div class="chips" id="play6-chips" data-dates="next">{chips}</div>
-<a class="btn dark" href="{e(C["register_url"])}" rel="noopener">Register here</a> <a class="btn dark sm" style="background:transparent;color:var(--navy)" href="play6.html">Details</a></div>
+<a class="btn dark" href="{e(C["register_url"])}" rel="noopener">Register here</a> <a class="btn dark sm" style="background:transparent;color:var(--black)" href="play6.html">Details</a></div>
 <div><p><strong>Times:</strong> {e(PLAY6["times"])}</p><p><strong>Weather:</strong> {e(PLAY6["weather"])}</p></div>
 </div></div></section>
 
@@ -153,7 +167,7 @@ home = f'''
 <p class="lead">A professional-style environment where players are trained our way, with a mission that goes beyond the game.</p>
 <p>We build confident, disciplined and respectful athletes who thrive in every area of life. With a proven pathway to collegiate and professional opportunities, we help each player unlock their full potential.</p>
 <a class="btn dark" href="club.html">Meet the club</a></div>
-<div class="on-dark" style="border-radius:24px;padding:36px;background:var(--navy)"><div class="stats" style="grid-template-columns:1fr 1fr;row-gap:28px">{stats}</div></div>
+<div class="on-dark" style="border-radius:24px;padding:36px;background:var(--black)"><div class="stats" style="grid-template-columns:1fr 1fr;row-gap:28px">{stats}</div></div>
 </div></section>
 
 <section id="programs"><div class="wrap"><span class="eyebrow">Find the right program</span><h2>Every age. Every level.</h2>
@@ -216,7 +230,7 @@ coach_cards = "".join(coach_card(c) for c in coaches_only)
 leader_cards = "".join(coach_card(c) for c in leaders)
 
 board_cards = "".join(
-    f'<article class="coach"><div class="avatar" aria-hidden="true">{initials(n)}</div><div><h3>{e(n)}</h3><span class="crole">{e(r)}</span></div></article>'
+    f'<article class="coach{" girls" if n in ("Meg Bonos", "Judy Garber") else ""}"><div class="avatar" aria-hidden="true">{initials(n)}</div><div><h3>{e(n)}</h3><span class="crole">{e(r)}</span></div></article>'
     for n, r in BOARD)
 
 def roster(blocks):
@@ -228,67 +242,133 @@ def roster(blocks):
             return f'<a class="sched" href="{e(u)}" target="_blank" rel="noopener">View &rarr;</a>' if u else ""
         has = any(SCHEDULES.get((prog, re.sub(r"\s*\(.*\)", "", a))) for a, n in rows)
         trs = "".join(f"<tr><td>{e(a)}</td><td>{e(n)}</td>" + (f'<td class="sc">{sched(a)}</td>' if has else "") + "</tr>" for a, n in rows)
-        head = '<thead><tr><th>Age</th><th>Coach</th>' + ('<th class="sc">Schedule</th>' if has else '') + '</tr></thead>'
+        head = '<thead><tr><th scope="col">Age</th><th scope="col">Coach</th>' + ('<th scope="col" class="sc">Schedule</th>' if has else '') + '</tr></thead>'
         out += f'<div class="rost"><h3>{e(prog)}</h3>{dtxt}<table>{head}<tbody>{trs}</tbody></table></div>'
     return out
 
 club = phero("Club info", "The people behind the badge", "Coaches, staff and volunteers who carry on a legacy that began in 1975.") + f'''
 <section><div class="wrap">
-<div class="subnav"><a href="#coaches">Coaches</a><a href="#rosters">Team assignments</a><a href="#staff">Leadership &amp; Staff</a><a href="#board">Board of Directors</a></div>
+<div class="subnav"><a href="#coaches">Coaches</a><a href="#staff">Leadership &amp; Staff</a><a href="#board">Board of Directors</a></div>
 <div class="block" id="coaches"><h2>Coaches</h2><p class="lead">{len(coaches_only)} coaches across the boys, girls and goalkeeping programs.</p>
 <div class="ptabs" role="tablist" aria-label="Filter coaches"><button role="tab" aria-selected="true" data-g="all">All</button><button role="tab" aria-selected="false" data-g="boys">Boys</button><button role="tab" aria-selected="false" data-g="girls">Girls</button><button role="tab" aria-selected="false" data-g="gk">Goalkeeping</button></div>
 <div class="coaches" id="coach-grid">{coach_cards}</div>
 </div>
 <div class="block" id="rosters"><h2>Team assignments, 2026&ndash;27</h2>
 <h3 style="margin-top:24px">Boys</h3><div class="rgrid">{roster(ROSTER_BOYS)}</div>
-<h3 style="margin-top:32px">Girls</h3><div class="rgrid">{roster(ROSTER_GIRLS)}</div></div>
+<h3 class="gh" style="margin-top:32px">Girls</h3><div class="rgrid">{roster(ROSTER_GIRLS)}</div></div>
 <div class="block" id="staff"><h2>Leadership &amp; Staff</h2><p class="lead">Program directors and technical staff.</p><div class="coaches">{leader_cards}</div></div>
 <div class="block" id="board"><h2>Board of Directors</h2><p class="lead">The board guides Seminole United, a 501(c)(3) nonprofit youth soccer club, as it builds talent, sportsmanship and community spirit.</p>
 <div class="coaches">{board_cards}</div>
 <p style="margin-top:22px">Questions for the board? Email <a href="mailto:{BOARD_EMAIL}">{BOARD_EMAIL}</a>.</p></div>
 </div></section>
 <script>(function(){{var t=document.querySelectorAll("#coaches .ptabs button"),c=document.querySelectorAll("#coach-grid .coach");t.forEach(function(b){{b.addEventListener("click",function(){{t.forEach(function(x){{x.setAttribute("aria-selected",x===b);}});c.forEach(function(el){{var g=el.dataset.g,f=b.dataset.g;el.hidden=!(f==="all"||g===f||g==="gk"&&(f==="boys"||f==="girls"));}});}});}});}})();</script>'''
-page("club.html", "Club Info", "Meet the coaches, leadership, staff and board of Seminole United.", club)
+_rs = club.index('<div class="block" id="rosters">'); _re = club.index('<div class="block" id="staff">')
+_roster_block = club[_rs:_re]
+club = club[:_rs] + club[_re:]
+page("club.html", "We Are United", "Meet the coaches, leadership, staff and board of Seminole United.", club)
+
+# ---- one page per club section ("We Are United" keeps them all together) ----
+_cids = ["coaches", "staff", "board"]
+_cpos = [club.index(f'<div class="block" id="{i}">') for i in _cids]
+_cscript = club[club.rindex("<script>"):]
+_cend = club.rindex("\n</div></section>")
+_cblocks = {i: club[p:(_cpos[k + 1] if k + 1 < len(_cids) else _cend)] for k, (i, p) in enumerate(zip(_cids, _cpos))}
+CLUB_PAGES = [
+    ("coaches", "coaches.html", "Coaches", "Coaches", "Meet the coaches across our boys, girls and goalkeeping programs."),
+    ("staff", "leadership.html", "Leadership & Staff", "Leadership & staff", "Program directors and technical staff."),
+    ("board", "board.html", "Board of Directors", "Board of directors", "The volunteer board guiding Seminole United."),
+]
+for _id, _f, _label, _h1, _lead in CLUB_PAGES:
+    _b = re.sub(r"<h2>.*?</h2>", "", _cblocks[_id], count=1, flags=re.S)
+    _nav = '<div class="subnav"><a href="club.html">We Are United</a>' + "".join(
+        f'<a href="{f}"{" aria-current=\"page\"" if f == _f else ""}>{e(l)}</a>' for _i, f, l, _h, _ld in CLUB_PAGES) + "</div>"
+    page(_f, _label, _lead, phero("Club info", _h1, _lead) + f'<section class="single"><div class="wrap">{_nav}{_b}</div></section>' + (_cscript if _id == "coaches" else ""), active=_f)
+
+_tb = re.sub(r"<h2>.*?</h2>", "", _roster_block, count=1, flags=re.S)
+page("team-assignments.html", "Team Assignments", "Who coaches which team this season, with schedule links.",
+     phero("Programs", "Team assignments, 2026–27", "Who coaches which team this season, with schedule links.") + f'<section class="single"><div class="wrap">{_tb}</div></section>', active="team-assignments.html")
 
 # ---------- COMPETITIVE ----------
 comp = phero("Programs", "Competitive soccer", "Training and league play for players ages 8 and up, with a clear path to college and beyond.") + f'''
+<section class="pathway"><div class="wrap"><div class="pw pw-solo">
+<div class="pw-text"><h2>Player Success Pathway</h2>
+<p class="lead">As the premier soccer academy in the greater Orlando area, we pride ourselves on offering the best training and development programs for aspiring young athletes.</p>
+<p>We provide a clear pathway to both professional soccer and collegiate levels, ensuring that our players are equipped with the skills and knowledge needed to succeed in their athletic pursuits. Our teams compete in the highest leagues, offering a platform for growth and exposure to elite competition.</p>
+<p>With multiple teams per age group, we tailor our approach to each player's skill level, allowing them to thrive and excel in an environment that challenges and supports their individual growth. At all levels, our academy provides the perfect platform for players to reach their full potential and achieve their soccer dreams.</p>
+<p><strong>Join us at Seminole United and experience the difference in soccer excellence.</strong></p></div>
+
+</div></section>
 <section><div class="wrap">
-<div class="subnav"><a href="#boys">Boys</a><a href="#girls">Girls</a><a href="resources.html#fees">Fees</a></div>
-<div class="block" id="boys"><h2>Boys Competitive</h2><div class="grid g2">
+<div class="subnav"><a href="#boys">Boys</a><a href="#girls">Girls</a><a href="fees.html">Fees</a></div>
+<div class="block" id="boys"><h2>Boys Competitive</h2><div class="boys-split"><div class="grid g1">
 <div class="card"><span class="age">U13 &ndash; U19</span><h3>MLS NEXT &amp; NAL</h3><p>MLS NEXT Homegrown and Academy teams train at least four days a week and play a league of 26+ games in Florida. Older teams attend at least two college showcases starting at U15. NAL teams train at least three days a week and travel to showcases.</p></div>
-<div class="card"><span class="age">U11 &ndash; U12</span><h3>Pre-MLS</h3><p>9v9 format, playing in FAL, CFPL and GCF leagues.</p></div>
-<div class="card"><span class="age">U9 &ndash; U10</span><h3>Pre-MLS Youth</h3><p>Playing in CFPL and GCF leagues.</p></div>
+<div class="card"><span class="age">U9 &ndash; U12</span><h3>Pre-MLS</h3><p>9v9 format at U11&ndash;U12 in FAL, CFPL and GCF leagues; U9&ndash;U10 Youth teams play in CFPL and GCF leagues.</p></div>
 <div class="card"><span class="age">U8</span><h3>Futures</h3><p>Starts in the club's in-house league at the complex, then moves to GCF when ready.</p></div>
-</div></div>
-<div class="block" id="girls"><h2>Girls Competitive</h2><div class="grid g2">
+</div><figure class="pw-img"><img src="img/boys-player-pathway.jpg" alt="Boys player pathway pyramid: Roots recreational at the base, then developmental, juniors leagues (FAL, FCL, CFPL, GCF), NAL, MLS NEXT Academy and Homegrown, competitive, college, MLS NEXT Pro, MLS and USL, and the national team at the top" width="1400" height="1361" loading="lazy"></figure></div></div>
+<div class="block" id="girls"><h2>Girls Competitive</h2><div class="boys-split"><div class="grid g1">
 <div class="card"><span class="age">U13 &ndash; U19</span><h3>ECNL, ECNL RL &amp; Elite</h3><p>Top national and regional girls' leagues plus Elite teams.</p></div>
-<div class="card"><span class="age">U6 &ndash; U12</span><h3>Junior Girls &amp; Futures</h3><p>Early competitive development in a supportive environment.</p></div></div></div>
-<div class="promo"><div><h2>Ready to join?</h2><p>Fees are on the resources page. Questions about placement go to the club office.</p></div><div><a class="btn dark" href="{e(C["register_url"])}" rel="noopener">Register</a> <a class="btn dark sm" style="background:transparent;color:var(--navy)" href="contact.html">Ask a question</a></div></div>
+<div class="card"><span class="age">U9 &ndash; U12</span><h3>Pre-ECNL</h3><p>Our Pre-ECNL Academy gears up U11 and U12 girls&rsquo; teams for success in a 9v9 format, while our U9 and U10 Youth Development teams prime younger girls for soccer excellence. Competing in leagues such as CFPL and GCF, we provide a supportive, nurturing environment tailored to players of every skill level.</p></div>
+<div class="card"><span class="age">U6 &ndash; U12</span><h3>Junior Girls &amp; Futures</h3><p>Early competitive development in a supportive environment.</p></div></div><figure class="pw-img"><img src="img/girls-player-pathway.jpg" alt="Girls player pathway pyramid: Roots recreational at the base, then developmental, junior leagues (FCL, CFPL, FGL), FGL, ECNL Regional League, ECNL, competitive, college, NWSL and USL W, and the national team at the top" width="1400" height="1372" loading="lazy"></figure></div></div>
+<div class="promo"><div><h2>Ready to join?</h2><p>Fees are on the resources page. Questions about placement go to the club office.</p></div><div><a class="btn dark" href="{e(C["register_url"])}" rel="noopener">Register</a> <a class="btn dark sm" style="background:transparent;color:var(--black)" href="contact.html">Ask a question</a></div></div>
 </div></section>'''
 page("competitive.html", "Competitive Programs", "Boys and girls competitive soccer at Seminole United: MLS NEXT, ECNL, NAL and more.", comp)
 
 # ---------- ROOTS ----------
 roots = phero("Programs", "Roots", "Where every Seminole United player starts: Futures for the youngest, Recreational for Pre-K to 5th grade.") + f'''
-<section><div class="wrap"><div class="grid g2">
+<section><div class="wrap"><div class="grid g2 flow">
 <div class="card" id="futures"><span class="age">Birth years: 2021&ndash;2024</span><h3>Roots Futures</h3>
 <p><strong>A Family Friendly Soccer Experience for Players and Parents!</strong></p>
 <h4 style="margin:18px 0 6px;font-size:1.25rem">Kick Off your Soccer Experience!</h4>
 <p>Our Seminole Roots program is the perfect first step onto the field for players born in 2021 through 2024. This 6-week experience is all about movement, imagination, and joy&mdash;while gently introducing the building blocks of the game.</p>
 <p>Each 45-minute session is packed with exciting, game-based activities and engaging games that are designed to teach ball control as well as improve your child&rsquo;s balance, coordination, and basic motor skills. All sessions take place Saturday mornings at Seminole Soccer Complex.</p></div>
+<span class="flowarrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
 <div class="card" id="recreational"><span class="age">Pre-K &ndash; 5th grade &middot; Coed</span><h3>Roots Recreational</h3>
 <p>Fundamentals, teamwork and fun for players at any skill level. Practices Monday evenings, games on Fridays, at the Seminole Soccer Complex.</p>
 <ul class="notes"><li>Fall season runs roughly August to October.</li><li>Fall 2026 fee was $225 (Pre-K and Kindergarten) and $235 (1st&ndash;5th grade). Confirm current pricing at registration.</li><li>No refunds after the season starts, except for a season-ending injury.</li></ul></div>
-</div><p style="margin-top:28px"><a class="btn dark" href="{e(C["register_url"])}" rel="noopener">Register on PlayMetrics</a></p></div></section>'''
+</div><p style="margin-top:28px"><a class="btn dark" href="{e(C["register_url"])}" rel="noopener">Register on PlayMetrics</a></p></div></section>
+<section class="rfaq" id="faq"><div class="wrap"><h2>Roots Recreational FAQ</h2>
+<div class="qa"><p><strong>Q: What is the new program structure?</strong><br>A: Our Seminole Roots Recreational Program is designed to provide every player with a fun, organized, and development-focused soccer experience. Each training session and game is built to maximize touches on the ball, encourage teamwork, build confidence, and foster a love for the game. Our age-appropriate curriculum ensures players continue to learn while enjoying every moment on the field.<br><br>Additional information regarding age groups, schedules, and team formation will be shared prior to the start of the season.</p></div>
+<div class="qa"><p><strong>Q: Will there be referees?</strong><br>A: Yes. Referees will be assigned for game days where appropriate based on the age group.<br><br>For our youngest divisions, games may be officiated by coaches or trained volunteers who will help guide play while teaching the Laws of the Game in a positive, encouraging, and age-appropriate manner. The focus at these ages is on learning, development, and creating an enjoyable experience for every player.</p></div>
+<div class="qa"><p><strong>Q: What coaching and curriculum will be used?</strong><br>A: Our recreational program is supported by a team of dedicated volunteer coaches, experienced former players, and Seminole United&rsquo;s Junior and Senior Staff Coaches, all working together to provide the best possible experience for every child. Every volunteer coach receives our age-appropriate curriculum and coaching resources, ensuring a consistent and engaging learning environment across all teams. Throughout the season, our staff coaches will be actively involved on the fields, assisting with training sessions, mentoring volunteer coaches, and supporting player development. This collaborative coaching model helps create a fun, positive, and player-centered environment where every child can grow in confidence, develop new skills, and enjoy the game.</p></div>
+<div class="qa"><p><strong>Q: What is the weather policy?</strong><br>A: Player safety is always our top priority. In the event of lightning, severe weather, heavy rain, or unsafe field conditions, practices and games may be delayed, postponed, or canceled. If changes to the schedule become necessary, families will be notified as quickly as possible through our club communication platform.<br><br>Please do not assume activities have been canceled unless you receive official communication from Seminole United.</p></div>
+<div class="qa"><p><strong>Q: Why has the club changed its name, and what is Seminole Roots?</strong><br>A: Our club has officially rebranded and is now known as <strong>Seminole United</strong>. As part of this exciting new chapter, our recreational program has been renamed <strong>Seminole Roots</strong>.<br><br>The name <em>Seminole Roots</em> reflects our belief that our youngest players are the foundation of our club. Just as strong roots provide the support for a tree to grow and thrive, our recreational program helps players build the skills, confidence, friendships, and love for the game that will support their future&mdash;both on and off the field.<br><br>Whether a player chooses to continue into our competitive pathway or simply enjoys playing recreational soccer, Seminole Roots is committed to providing a welcoming, fun, and development-focused environment where every child has the opportunity to learn, grow, and develop a lifelong passion for the game.</p></div>
+<p class="rfaq-note">If you have any additional questions, please don&rsquo;t hesitate to reach out. We look forward to a fantastic season and appreciate your support!</p></div></section>'''
 page("roots.html", "Roots: Futures and Recreational", "Roots Futures for ages 18 months to 3 and Roots Recreational for Pre-K to 5th grade.", roots)
+
+
+# ---------- SPONSOR ----------
+SP_TIERS = [("Field Sponsor","$2,000","per year","2-year term","Field naming rights on club platforms and a place on the large field map."),
+("Pavilion Sponsor","$7,500","per year","3-year term","Included on the large field map."),
+("Light Building","$7,500","per year","3-year term",""),
+("Concession Stand","$10,000","per year","3-year term",""),
+("Concession Poster","$1,500","per year","2-year term",""),
+("Stadium Fence Banner","$1,000","per year","2-year term","")]
+sp_cards = "".join(f'<div class="card tier"><h3>{n}</h3><div class="tprice"><b>{p}</b><span>{u}</span></div><span class="age">{t}</span></div>' for n,p,u,t,d in SP_TIERS)
+sp_rows = "".join(f'<tr><td>{n}</td><td>{p}</td></tr>' for n,p in [("Digital board for the complex entrance","$20,000"),("Perimeter fencing","$50,000"),("Lights for Field #4","$200,000"),("Turf for the stadium field","$800,000")])
+sponsor = phero("Resources", "Become a Sponsor", "Partner with a non-profit youth soccer club that has served Central Florida families since 1975.") + f'''
+<section class="single"><div class="wrap">
+<div class="block"><h2>Why partner with Seminole United</h2>
+<p>Our complex draws more than 100,000 visitors a year, with an estimated $11.79 million economic impact on Seminole County. Between tournaments, a breast cancer awareness event, 5Ks, a golf tournament and other fundraisers, your support is seen by families from across the region all year long.</p>
+<div class="sponsor-facts"><div><b>1975</b><span>Founded</span></div><div><b>~1,000</b><span>Players, ages 2&ndash;19</span></div><div><b>11</b><span>Full-size fields</span></div><div><b>$33,000+</b><span>Financial aid each year</span></div></div>
+<p>Seminole United is a 501(c)(3) non-profit, so your sponsorship supports the players and the facility they train on.</p></div>
+<div class="block"><h2>What your support has built</h2><div class="bagrid"><figure class="ba"><div class="bawrap" style="--pos:50%"><img class="baa" src="img/sponsor/pavilion-before.jpg" alt="Pavilion before renovation" loading="lazy"><img class="bab" src="img/sponsor/pavilion-after.jpg" alt="Pavilion after renovation" loading="lazy"><span class="balab l">Before</span><span class="balab r">After</span><span class="bah" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Drag to compare: Before and After"></div><figcaption>3 newly renovated pavilions</figcaption></figure><figure class="ba"><div class="bawrap" style="--pos:50%"><img class="baa" src="img/sponsor/turf-before.jpg" alt="Performance area before turf" loading="lazy"><img class="bab" src="img/sponsor/turf-after.jpg" alt="Performance area with turf" loading="lazy"><span class="balab l">Before</span><span class="balab r">After</span><span class="bah" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Drag to compare: Before and After"></div><figcaption>Turfed Performance area</figcaption></figure><figure class="ba"><div class="bawrap" style="--pos:50%"><img class="baa" src="img/sponsor/lights-before.jpg" alt="Fields with lights off" loading="lazy"><img class="bab" src="img/sponsor/lights-after.jpg" alt="Fields with lights on" loading="lazy"><span class="balab l">Lights off</span><span class="balab r">Lights on</span><span class="bah" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Drag to compare: Lights off and Lights on"></div><figcaption>Lights installed on fields #1, #2 &amp; #3</figcaption></figure></div><script>(function(){{document.querySelectorAll(".bawrap input").forEach(function(r){{var w=r.parentNode;function u(){{w.style.setProperty("--pos",r.value+"%")}}r.addEventListener("input",u);u()}})}})();</script></div>
+<div class="block"><h2>Sponsorship Opportunities</h2><div class="grid g3">{sp_cards}</div></div>
+<div class="block"><h2>Seminole United Wish List</h2><p>Larger gifts can fund projects that improve the complex for every player.</p>
+<table><caption class="sr">Capital projects and estimated costs</caption><thead><tr><th scope="col">Project</th><th scope="col">Estimated cost</th></tr></thead><tbody>{sp_rows}</tbody></table></div>
+<div class="block"><h2>What sponsors receive</h2><ul class="notes"><li>A partnership announcement to about 2,000 club members.</li><li>Inclusion in the club newsletter.</li><li>Your logo on the club website.</li><li>Sponsor appreciation posts in June and December.</li><li>Field naming rights on club platforms (Field Sponsor).</li><li>A place on the large field map (Pavilion and Field Sponsors).</li><li>Naming rights, signage and custom packages, including priority access to club events, are available for larger donations.</li></ul></div>
+<div class="volcta"><div><b>Ready to partner with us?</b><span>Call <a href="tel:{C["phone"].replace("-","")}">{C["phone"]}</a> or email <a href="mailto:{C["email"]}">{C["email"]}</a>.</span></div><a class="btn dark" href="contact.html">Contact the club</a></div>
+</div></section>'''
+page("sponsor.html", "Become a Sponsor", "Sponsor Seminole United: field, pavilion, concession and banner sponsorships at the Seminole Soccer Complex in Sanford, FL.", sponsor, active="sponsor.html")
 
 # ---------- PLAY6 ----------
 play6 = phero("Event", "Play6 Winter 6v6 League", "Play Futbol. " + PLAY6["ages"] + ".") + f'''
 <section><div class="wrap split"><div>
 <h2>Game dates</h2><div class="chips" id="play6-chips" data-dates="next">{chips}</div>
+<div class="p6facts"><div><b>Ages</b><span>U8 &ndash; U12</span></div><div><b>Who</b><span>Girls and boys, all skill levels</span></div><div><b>Format</b><span>6v6, one-hour sessions</span></div><div><b>Where</b><span>Seminole Soccer Complex, Sanford</span></div></div>
 <p>{e(PLAY6["times"])}</p><p>{e(PLAY6["weather"])}</p>
 <p>Sign up individually or indicate your team preference in the responses. You can also name teammates you want to play with.</p>
 <a class="btn dark" href="{e(C["register_url"])}" rel="noopener">Register here</a></div>
-<div class="card"><h3>Quick facts</h3><ul class="notes"><li>Ages U8 &ndash; U12</li><li>Girls and boys, all skill levels</li><li>6v6, one-hour sessions</li><li>Seminole Soccer Complex, Sanford</li></ul></div></div></section>'''
+<div class="p6side"><figure class="p6flyer"><img src="img/play6-flyer.jpg" alt="Seminole United Play 6 flyer: 6v6 winter futbol, join with your team or individually, junior boys and girls, with game dates December through February at the Seminole Soccer Complex turf field" width="1000" height="1250" loading="lazy"></figure></div></div></section>'''
 page("play6.html", "Play6 Winter League", "Seminole United Play6: a winter 6v6 league for U8 to U12 girls and boys of all skill levels.", play6)
 
 # ---------- LEGACY CUP ----------
@@ -296,7 +376,7 @@ cup = phero("Event", "Legacy Cup", "Guaranteed games at the Seminole Soccer Comp
 <section><div class="wrap split"><div>{ev(LEGACY_CUP["deadline_date"], "Register by " + LEGACY_CUP["deadline"], tag="h2", past_text="Registration has closed for this year")}
 <p>Tournament details, divisions and registration are managed on the event site.</p>
 <a class="btn dark" href="{e(LEGACY_CUP["info_url"])}" rel="noopener">Tournament info</a></div>
-<div class="card"><h3>Location</h3><p>Seminole Soccer Complex<br>{e(C["address"])}</p></div></div></section>'''
+<div class="p6side"><figure class="lclogo"><img src="img/legacy-cup-logo.png" alt="Legacy Cup, Columbus Day weekend tournament, with the Seminole United crest" width="1000" height="636" loading="lazy"></figure><div class="card"><h3>Location</h3><p>Seminole Soccer Complex<br>{e(C["address"])}</p></div></div></div></section>'''
 page("legacy-cup.html", "Legacy Cup", "The Seminole United Legacy Cup tournament, with guaranteed games.", cup)
 
 # ---------- RESOURCES ----------
@@ -318,7 +398,7 @@ res = phero("Resources", "Everything parents and players need", "Fees, facilitie
 <section><div class="wrap">
 <div class="subnav"><a href="#fees">Fees</a><a href="#uniforms">Uniforms</a><a href="#age-groups">Age Groups</a><a href="#volunteer">Volunteer Program</a><a href="#facilities">Facilities</a><a href="#weather">Weather</a></div>
 <div class="block" id="fees"><h2>Club &amp; team fees, 2026&ndash;27</h2>
-<table><thead><tr><th>Program</th><th>Club fee</th></tr></thead><tbody>{rows}</tbody></table><ul class="notes">{notes}</ul></div>
+<table><caption class="sr">Club fees by program</caption><thead><tr><th scope="col">Program</th><th scope="col">Club fee</th></tr></thead><tbody>{rows}</tbody></table><ul class="notes">{notes}</ul></div>
 <div class="block" id="uniforms"><h2>Uniforms</h2>
 <h3 class="unih">MLS NEXT</h3>
 <div class="uni">
@@ -355,13 +435,12 @@ res = phero("Resources", "Everything parents and players need", "Fees, facilitie
 </ul>
 <p>Most importantly, this change allows us to continue focusing on providing the best possible experience and development pathway for every player.</p>
 <h3>Commonly asked questions</h3>
-<div class="qa"><p><strong>Q: Will this affect my player this season?</strong><br>A: No. The remainder of the 2025&ndash;2026 season will remain unchanged.</p>
-<p><strong>Q: Will my player be on a different team next year?</strong><br>A: It&rsquo;s possible. Some players may shift age groups under the new structure. We will work to place every player in the best developmental environment.</p>
+<div class="qa"><p><strong>Q: Will my player be on a different team next year?</strong><br>A: It&rsquo;s possible. Some players may shift age groups under the new structure. We will work to place every player in the best developmental environment.</p>
 <p><strong>Q: Why are senior boys staying birth-year?</strong><br>A: This ensures alignment with high-level competition platforms, identification opportunities, and established development pathways.</p>
 <p><strong>Q: What should we expect at tryouts?</strong><br>A: Tryouts will be the starting point for forming teams under the new school-year structure for 2026&ndash;2027.</p>
 <p><strong>Q: Is this just our club making this change?</strong><br>A: No. This is a nationwide change that clubs across the country are implementing. Clubs have the choice in how to implement the changes.</p></div>
 </div></div>
-<div class="block" id="volunteer"><h2>Volunteer program</h2><div class="todo notice"><span><strong>Notice:</strong> Volunteer hours for the 2025&ndash;2026 season must be submitted via point app by 11:59pm on May 15, 2026</span><a class="btn dark sm" href="https://dash.pointapp.org/" target="_blank" rel="noopener">Track Hours in Point</a></div>
+<div class="block" id="volunteer"><h2>Volunteer program</h2><div class="todo notice"><span><strong>Notice:</strong> Volunteer hours for the 2026&ndash;2027 season must be submitted via point app by 11:59pm on May 15, 2027</span><a class="btn dark sm" href="https://dash.pointapp.org/" target="_blank" rel="noopener">Track Hours in Point</a></div>
 <div class="prose vol">
 <h3>Parent Volunteers</h3>
 <p>At Seminole United, we believe in building not just great players&mdash;but a great community. Our Volunteer Program plays a vital role in making that happen.</p>
@@ -381,9 +460,9 @@ res = phero("Resources", "Everything parents and players need", "Fees, facilitie
 </ul>
 <h3>What if we have multiple players?</h3>
 <p>Once your family has completed your obligation of 10 hours, you can submit a request and you will be credited or refunded $200 for each player you registered.</p>
-<p><a class="btn dark sm" href="https://dash.pointapp.org/" target="_blank" rel="noopener">Track Hours on Point</a></p>
+<div class="volcta"><div><b>Ready to log your hours?</b><span>Track and submit your volunteer hours in Point.</span></div><a class="btn dark" href="https://dash.pointapp.org/" target="_blank" rel="noopener">Track Hours on Point</a></div>
 <p>We&rsquo;re grateful for your partnership and support. The energy and dedication of our families is what makes Seminole United such a special place to play and grow.</p>
-<p><strong><em>Volunteer hours for the 2025&ndash;2026 season must be submitted by 11:59pm on May 15, 2026</em></strong></p>
+<p><strong><em>Volunteer hours for the 2026&ndash;2027 season must be submitted by 11:59pm on May 15, 2027</em></strong></p>
 <p>If you have any questions about volunteering with Seminole United, please send us an email at <a href="mailto:admin@seminole-united.com">admin@seminole-united.com</a></p>
 </div></div>
 <div class="block" id="facilities"><h2>Facilities</h2><div class="facs">{fac}</div><p style="margin-top:16px">Field status and weather closures are posted in real time through PlayMetrics and your team chat.</p></div>
@@ -416,6 +495,26 @@ res = phero("Resources", "Everything parents and players need", "Fees, facilitie
 </aside></div></div>
 </div></section>'''
 page("resources.html", "Resources", "Club and team fees, uniforms, facilities, weather policy and volunteering at Seminole United.", res)
+
+# ---- one page per resource section (the "Everything You Need" page keeps them all together) ----
+_ids = ["fees", "uniforms", "age-groups", "volunteer", "facilities", "weather"]
+_pos = [res.index(f'<div class="block" id="{i}">') for i in _ids]
+_end = res.rindex("\n</div></section>")
+_blocks = {i: res[p:(_pos[k + 1] if k + 1 < len(_ids) else _end)] for k, (i, p) in enumerate(zip(_ids, _pos))}
+RES_PAGES = [
+    ("fees", "fees.html", "Club & Team Fees", "Club & team fees, 2026–27", "Program fees, deposits and payment plans for the season."),
+    ("uniforms", "uniforms.html", "Uniforms", "Uniforms", "Kits for every program, with direct purchase links."),
+    ("age-groups", "age-groups.html", "Age Groups", "Age groups", "How age groups are changing and what it means for your player."),
+    ("volunteer", "volunteer.html", "Volunteer Program", "Volunteer program", "Volunteer hours, how to log them and how to get your fee back."),
+    ("facilities", "facilities.html", "Facilities", "Facilities", "Where we play, with field maps and directions."),
+    ("weather", "weather.html", "Weather Policy", "Weather policy", "Lightning procedure and live weather for Seminole Soccer Complex."),
+]
+for _id, _f, _label, _h1, _lead in RES_PAGES:
+    _b = re.sub(r"<h2>.*?</h2>", "", _blocks[_id], count=1, flags=re.S)
+    _nav = '<div class="subnav"><a href="resources.html">Everything You Need</a>' + "".join(
+        f'<a href="{f}"{" aria-current=\"page\"" if f == _f else ""}>{e(l)}</a>' for _i, f, l, _h, _ld in RES_PAGES) + "</div>"
+    page(_f, _label, _lead, phero("Resources", _h1, _lead) + f'<section class="single"><div class="wrap">{_nav}{_b}</div></section>', active=_f)
+
 
 # ---------- CONTACT ----------
 contact = phero("Contact us", "Let's talk soccer", "Questions about programs, fees or registration? We are happy to help.") + f'''
@@ -463,7 +562,17 @@ for p in BLOG_POSTS:
 shutil.copy(HERE / "style.css", OUT / "css" / "style.css")
 (OUT / "js" / "site.js").write_text('''(function(){
 var b=document.querySelector(".menu-btn"),n=document.getElementById("nav");
+(function(){var l=document.querySelector(".logos");if(!l)return;
+function fit(){if(innerWidth<=1100){l.style.fontSize="";return;}
+l.style.fontSize="16px";var w=l.scrollWidth||l.getBoundingClientRect().width;var avail=Math.min(1700,innerWidth-40);
+l.style.fontSize=Math.min(18,(avail/w*16*0.995))+"px";}
+fit();addEventListener("resize",fit);addEventListener("load",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);})();
+document.querySelectorAll(".hasdd > button").forEach(function(btn){var li=btn.parentNode;
+btn.addEventListener("click",function(){var o=li.classList.toggle("open");btn.setAttribute("aria-expanded",o);});
+document.addEventListener("click",function(ev){if(!li.contains(ev.target)){li.classList.remove("open");btn.setAttribute("aria-expanded","false");}});
+li.addEventListener("keydown",function(ev){if(ev.key==="Escape"){li.classList.remove("open");btn.setAttribute("aria-expanded","false");btn.focus();}});});
 if(b){b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o);b.textContent=o?"Close":"Menu";});}
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&n&&n.classList.contains("open")){n.classList.remove("open");b.setAttribute("aria-expanded","false");b.textContent="Menu";b.focus();}});
 /* Event dates. Put data-date="YYYY-MM-DD" on any element (optional data-end for ranges).
    Past dates get class "past"; see the notes in build.py for all options. */
 var now=new Date();now.setHours(0,0,0,0);
@@ -498,6 +607,54 @@ document.querySelectorAll(".subnav").forEach(function(nav){
   });
 });
 })();''', encoding="utf-8")
+(OUT / "js" / "weather.js").write_text(r'''(function(){
+/* Current temperature and conditions for the Seminole Soccer Complex,
+   from the National Weather Service (free, no key). */
+var LAT=28.7946,LON=-81.3885;
+var pill=document.getElementById("wx"),nav=document.getElementById("wxnav");
+if(!pill&&!nav)return;
+var Y="#f5b301",G="#c4cad1",D="#1c1f24";
+var CL='<path d="M7.5 19a4.2 4.2 0 0 1-.4-8.38A5.8 5.8 0 0 1 18.2 9.4 4.8 4.8 0 0 1 17.5 19z" fill="'+G+'"/>';
+var SUN='<circle cx="12" cy="12" r="4.2" fill="'+Y+'"/><g stroke="'+Y+'" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g>';
+var ICON={
+sun:SUN,
+moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#dfe6ee"/>',
+part:'<g transform="translate(-2.5 -3.5) scale(.78)">'+SUN+'</g><g transform="translate(3 4) scale(.8)">'+CL+'</g>',
+partn:'<path d="M14 11A6 6 0 0 1 8 3.5 6 6 0 1 0 14 11z" fill="#dfe6ee" transform="translate(-1 -1)"/><g transform="translate(3 4) scale(.8)">'+CL+'</g>',
+cloud:CL,
+rain:CL+'<g stroke="#4aa3e8" stroke-width="2" stroke-linecap="round"><path d="M8.5 21l-.8 2M12.5 21l-.8 2M16.5 21l-.8 2"/></g>',
+storm:CL+'<path d="M12.8 14.5 9.8 19h2.6l-.9 4 3.6-5h-2.6z" fill="'+Y+'"/>',
+fog:CL+'<g stroke="'+G+'" stroke-width="2" stroke-linecap="round"><path d="M5 22h14"/></g>',
+snow:CL+'<g fill="#dfe6ee"><circle cx="8.5" cy="22" r="1.2"/><circle cx="12.5" cy="22" r="1.2"/><circle cx="16.5" cy="22" r="1.2"/></g>'};
+function pick(t,day){t=(t||"").toLowerCase();
+  if(/thunder|t-storm/.test(t))return"storm";
+  if(/rain|shower|drizzle/.test(t))return"rain";
+  if(/snow|sleet|flurr|ice/.test(t))return"snow";
+  if(/fog|haze|mist|smoke/.test(t))return"fog";
+  if(/partly|mostly sunny|mostly clear|few clouds|scattered/.test(t))return day?"part":"partn";
+  if(/cloud|overcast/.test(t))return"cloud";
+  if(/clear|sunny|fair/.test(t))return day?"sun":"moon";
+  return"cloud"}
+function svg(k,px){return'<svg viewBox="0 0 24 24" width="'+px+'" height="'+px+'" aria-hidden="true">'+ICON[k]+'</svg>'}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function draw(temp,unit,text,day){
+  var k=pick(text,day);
+  if(nav){nav.innerHTML=svg(k,30)+'<b>'+temp+'&deg;</b>';nav.title=text+" \u00b7 "+temp+"\u00b0"+unit;nav.setAttribute("aria-label","Current weather: "+temp+" degrees, "+text)}
+  if(pill){var ic={sun:1,part:1,moon:1,partn:1}[k];
+    pill.innerHTML='<span class="wxi">'+svg(k,24)+'</span><span class="wxt"><b>'+temp+'&deg;'+unit+'</b><span class="wxc">'+esc(text)+'</span></span>';pill.hidden=false}}
+function fallback(){
+  if(nav)nav.innerHTML=svg("part",30)+'<b>--&deg;</b>';
+  if(pill){pill.innerHTML='<span class="wxi">'+svg("part",24)+'</span><span class="wxt"><b>Live weather</b><span class="wxc">Conditions &amp; lightning status &rarr;</span></span>';pill.hidden=false}}
+var m=location.search.match(/[?&]wx=(\w+)/);
+if(m){draw(m[1]==="storm"?74:64,"F",m[1]==="storm"?"Thunderstorm":"Partly Cloudy",true);return}
+function load(){
+  fetch("https://api.weather.gov/points/"+LAT+","+LON).then(function(r){return r.json()})
+  .then(function(j){return fetch(j.properties.forecastHourly)}).then(function(r){return r.json()})
+  .then(function(j){var p=j.properties.periods[0];draw(p.temperature,p.temperatureUnit,p.shortForecast,p.isDaytime!==false)})
+  .catch(function(){})}
+fallback();load();setInterval(load,600000);
+})();
+''')
 (OUT / "js" / "social.js").write_text(r"""(function(){
 var el=document.getElementById("posts");if(!el)return;
 var cfg;try{cfg=JSON.parse(document.getElementById("posts-data").textContent);}catch(e){return;}
