@@ -552,3 +552,9 @@ tr.grp td{background:var(--mint);color:var(--black);font-weight:700}
 .post.fbembed iframe{height:760px;overflow:hidden}
 /* feed embeds: fixed square-ish height, same on every card */
 .post.fbembed iframe{height:auto;aspect-ratio:1/1;overflow:hidden}
+/* feed: every card the same size */
+.track{align-items:stretch}
+.track .post{flex:0 0 min(500px,86vw)}
+.track .post:not(.fbembed) .pmedia{aspect-ratio:auto;flex:1 1 auto;min-height:0}
+.track .post:not(.fbembed) .ptext{flex:0 0 auto}
+.track .post:not(.fbembed) .ptext p{min-height:0}

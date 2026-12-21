@@ -122,8 +122,8 @@ def _ig(code, kind):
     u = f"https://www.instagram.com/{kind}/{code}/"
     return {"platform": "instagram", "url": u, "embed": u + "embed/"}
 # Hand-picked posts (newest first). To change the carousel, swap these Instagram links.
-IG_LINKS = [("DgxgCedOax-", "p"), ("DgsZhOWhhID", "reel"), ("DgmNFuAmxiF", "p"), ("DfaWxYcoUxj", "reel"),
-            ("DfDXEUKAcFB", "p"), ("De4YDk2IeJW", "reel"), ("De4VBcyxGev", "p")]
+IG_LINKS = [("DgxgCedOax-", "p"), ("DgsZhOWhhID", "reel"), ("DgmNFuAmxiF", "p"),
+            ("DfDXEUKAcFB", "p"), ("De4VBcyxGev", "p")]
 POSTS = [_ig(c, k) for c, k in IG_LINKS]
 
 # Coaches. group: boys / girls / gk (goalkeeping, both programs). director=True floats to the top.
