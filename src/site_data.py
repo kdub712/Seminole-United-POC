@@ -115,10 +115,18 @@ FB_EMBED = ("https://www.facebook.com/plugins/page.php?href=" + FB_PAGE.replace(
             "&tabs=timeline&width=500&height=560&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false")
 IG_PAGE = "https://www.instagram.com/seminoleutd1975"
 IG_EMBED = IG_PAGE + "/embed/"
-POSTS = [
-    {"platform": "facebook",  "url": FB_PAGE, "embed": FB_EMBED},
-    {"platform": "instagram", "url": IG_PAGE, "embed": IG_EMBED},
-]
+from urllib.parse import quote as _q
+def _fb(u):
+    return {"platform": "facebook", "url": u, "embed": "https://www.facebook.com/plugins/post.php?href=" + _q(u, safe="") + "&width=500&show_text=true"}
+def _ig(code, kind):
+    u = f"https://www.instagram.com/{kind}/{code}/"
+    return {"platform": "instagram", "url": u, "embed": u + "embed/"}
+# Hand-picked posts. To change the carousel, swap these links.
+FB_LINKS = ["https://www.facebook.com/share/p/18AT5YZTQJ/",
+            "https://www.facebook.com/share/p/1AYszp2Ep9/",
+            "https://www.facebook.com/share/p/1A296VEeAG/"]
+IG_LINKS = [("DgsZhOWhhID", "reel"), ("DgmNFuAmxiF", "p"), ("DfaWxYcoUxj", "reel")]
+POSTS = [x for pair in zip([_fb(u) for u in FB_LINKS], [_ig(c, k) for c, k in IG_LINKS]) for x in pair]
 
 # Coaches. group: boys / girls / gk (goalkeeping, both programs). director=True floats to the top.
 # Bios are short paraphrases of the old site; photos are not included yet (cards show initials).

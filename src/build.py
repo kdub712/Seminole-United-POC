@@ -641,10 +641,10 @@ function draw(temp,unit,text,day){
   var k=pick(text,day);
   if(nav){nav.innerHTML=svg(k,30)+'<b>'+temp+'&deg;</b>';nav.title=text+" \u00b7 "+temp+"\u00b0"+unit;nav.setAttribute("aria-label","Current weather: "+temp+" degrees, "+text)}
   if(pill){var ic={sun:1,part:1,moon:1,partn:1}[k];
-    pill.innerHTML='<span class="wxi">'+svg(k,24)+'</span><span class="wxt"><b>'+temp+'&deg;'+unit+'</b><span class="wxc">'+esc(text)+'</span></span>';pill.hidden=false}}
+    pill.innerHTML='<span class="wxi">'+svg(k,24)+'</span><span class="wxt"><b>'+temp+'&deg;'+unit+'</b><span class="wxc">Conditions &amp; lightning status &rarr;</span></span>';pill.title=text;pill.hidden=false}}
 function fallback(){
   if(nav)nav.innerHTML=svg("part",30)+'<b>--&deg;</b>';
-  if(pill){pill.innerHTML='<span class="wxi">'+svg("part",24)+'</span><span class="wxt"><b>Live weather</b><span class="wxc">Conditions &amp; lightning status &rarr;</span></span>';pill.hidden=false}}
+  if(pill){pill.innerHTML='<span class="wxi">'+svg("part",24)+'</span><span class="wxt"><b>--&deg;</b><span class="wxc">Conditions &amp; lightning status &rarr;</span></span>';pill.hidden=false}}
 var m=location.search.match(/[?&]wx=(\w+)/);
 if(m){draw(m[1]==="storm"?74:64,"F",m[1]==="storm"?"Thunderstorm":"Partly Cloudy",true);return}
 function load(){

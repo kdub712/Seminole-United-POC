@@ -307,11 +307,11 @@ img.foot-crest{height:auto}
 
 .post.fbembed{flex:0 0 min(340px,86vw);background:#fff;transition:none}
 .post.fbembed:hover{transform:none;box-shadow:none}
-.post.fbembed iframe{display:block;width:100%;height:520px;border:0;background:#fff}
+.post.fbembed iframe{display:block;width:100%;height:600px;border:0;background:#fff}
 .post.fbembed a{padding:12px 18px;border-top:1px solid var(--line);font-weight:700;color:var(--mint-d);text-decoration:none}
 
 .post.fbembed{flex:0 0 min(500px,86vw)}
-.post.fbembed iframe{height:560px}
+.post.fbembed iframe{height:640px}
 .post.blog .pmedia{background:linear-gradient(135deg,var(--black),#222 60%,var(--mint))}
 
 .cpanel{background:var(--black);color:#fff;border-radius:24px;padding:clamp(22px,3vw,36px);display:grid;gap:14px;align-self:start}
@@ -501,13 +501,13 @@ tr.grp td{background:var(--mint);color:var(--black);font-weight:700}
 .split:has(.lclogo){align-items:start}
 .wxpill{display:inline-flex;align-items:center;gap:12px;margin-top:22px;padding:10px 18px 10px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;font-size:1rem}
 .wxpill[hidden]{display:none}
-.wxpill .wxi{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--mint);color:var(--black)}
+.wxpill .wxi{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:transparent;color:#fff}
 .wxpill .wxt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .wxpill b{font-size:1.05rem}
 .wxpill .wxc{color:rgba(255,255,255,.85)}
 .wxpill:hover{background:rgba(255,255,255,.18)}
 .wxpill.wx-alert{background:#ff7a6b;border-color:#ff7a6b;color:var(--black);animation:wxp 2s ease-in-out infinite}
-.wxpill.wx-alert .wxi{background:var(--black);color:#ffd84a}
+.wxpill.wx-alert .wxi{background:transparent;color:#ffd84a}
 .wxpill.wx-alert .wxc{color:var(--black);font-weight:700;font-variant-numeric:tabular-nums;font-size:1.15rem}
 @keyframes wxp{50%{box-shadow:0 0 0 8px rgba(255,122,107,.25)}}
 @media(prefers-reduced-motion:reduce){.wxpill.wx-alert{animation:none}}
