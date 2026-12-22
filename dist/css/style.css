@@ -592,3 +592,9 @@ tr.grp td{background:var(--mint);color:var(--black);font-weight:700}
 /* "Since 1975" centred under the name, overlapping its lower edge */
 .brand>span{position:relative;display:block;line-height:1}
 .brand small{display:block;text-align:center;margin-top:-.34em;position:relative;z-index:2;text-shadow:0 0 5px #0a0a0b,0 0 2px #0a0a0b,0 1px 0 #0a0a0b;transform:rotate(-3deg)}
+/* inner-page headers share the home artwork (top strip: streaks + palms, no crest) */
+.hero.page-hero{background:#03090b url(../img/hero-page.jpg) right top/cover no-repeat}
+.hero.page-hero::before{background:linear-gradient(90deg,rgba(3,9,11,.82) 0,rgba(3,9,11,.45) 45%,rgba(3,9,11,0) 75%)}
+.hero.page-hero .pitch{display:none}
+.hero.page-hero::before{background:linear-gradient(90deg,rgba(3,9,11,.9) 0,rgba(3,9,11,.74) 55%,rgba(3,9,11,.22) 88%)}
+@media(max-width:900px){.hero.page-hero::before{background:rgba(3,9,11,.78)}}
