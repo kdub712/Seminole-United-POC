@@ -70,7 +70,7 @@ def header(active):
             items.append(f'<li><a class="top" href="{href}"{cur}>{e(label)}</a>{sub}</li>')
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap bar">
-<a class="brand" href="index.html">{MARK}<span>{e(C["name"])}<small>Since {C["since"]}</small></span></a>
+<a class="brand" href="index.html">{MARK}<span>{e(C["name"])}<small>since {C["since"]}</small></span></a>
 <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
 <nav class="nav" id="nav" aria-label="Main"><ul>{"".join(items)}</ul>
 <div class="footsoc hsoc">{social_links()}</div>
@@ -97,7 +97,7 @@ def page(fname, title, desc, body, active=None):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="favicon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="{e(C["name"])}"><meta property="og:title" content="{e(title)} | {e(C["name"])}">
 <title>{e(title)} | {e(C["name"])}</title><meta name="claude:search" content="Website for a youth soccer club, one page of a multi-page site with a sticky navigation bar, mint, black and silver design, program information, fees, events and contact details. Also known as a club or sports organization website."><meta name="description" content="{e(desc)}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700&family=Alex+Brush&family=Bebas+Neue&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v={VER}"></head><body>
 {header(active or fname)}
 <main id="main">{body}</main>
@@ -160,7 +160,7 @@ home = f'''
 <div><span class="eyebrow" style="color:var(--black)">Now open &middot; Winter 6v6 League</span><h2>Seminole United Play6</h2>
 <p>For players {e(PLAY6["ages"])}. Sign up on your own or tell us your team preference and teammates.</p>
 <div class="chips" id="play6-chips" data-dates="next">{chips}</div>
-<a class="btn dark" href="{e(C["register_url"])}" rel="noopener">Register here</a> <a class="btn dark sm" style="background:transparent;color:var(--black)" href="play6.html">Details</a></div>
+<a class="btn dark" href="{e(C["register_url"])}" rel="noopener">Register here</a> <a class="btn dark" style="background:transparent;color:var(--black)" href="play6.html">Details</a></div>
 <div><p><strong>Times:</strong> {e(PLAY6["times"])}</p><p><strong>Weather:</strong> {e(PLAY6["weather"])}</p></div>
 </div></div></section>
 

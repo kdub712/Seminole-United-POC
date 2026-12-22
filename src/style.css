@@ -40,7 +40,7 @@ p{margin:0 0 1em}
 .dd a:hover{background:var(--paper)}
 .menu-btn{display:none;background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:8px 12px;font:600 .9rem var(--body)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 1rem var(--body);text-decoration:none;padding:14px 24px;border-radius:999px;background:var(--mint);color:var(--black);border:2px solid var(--mint);transition:transform .15s,background .15s}
-.btn:hover{transform:translateY(-2px);background:#8be8e2}
+.btn:hover{transform:translateY(-2px);filter:brightness(.93)}
 .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
 .btn.ghost:hover{background:rgba(255,255,255,.1)}
 .btn.dark{background:var(--black);color:#fff;border-color:var(--black)}
@@ -558,3 +558,37 @@ tr.grp td{background:var(--mint);color:var(--black);font-weight:700}
 .track .post:not(.fbembed) .pmedia{aspect-ratio:auto;flex:1 1 auto;min-height:0}
 .track .post:not(.fbembed) .ptext{flex:0 0 auto}
 .track .post:not(.fbembed) .ptext p{min-height:0}
+/* home hero: diagonal mint + silver stripe (kit-inspired), clear of the text */
+.hero:not(.page-hero){background:linear-gradient(105deg,#0b0b0b 0,#0b0b0b 80%,var(--mint) 80.2%,var(--mint) 91%,#c0c8d0 91.2%,#c0c8d0 93.5%,#0b0b0b 93.7%)}
+.hero:not(.page-hero)::before,.hero:not(.page-hero) .pitch{display:none}
+@media(max-width:900px){.hero:not(.page-hero){background:linear-gradient(105deg,#0b0b0b 0,#0b0b0b 95%,var(--mint) 95.2%,var(--mint) 98.5%,#c0c8d0 98.7%,#c0c8d0 100%)}}
+/* home hero: spray-paint palm artwork (replaces the plain stripe) */
+.hero:not(.page-hero){background:#0b0b0b url(../img/hero-bg.jpg) right center/cover no-repeat}
+@media(max-width:900px){.hero:not(.page-hero){background-position:78% center}.hero:not(.page-hero)::before{display:block;content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,11,11,.9),rgba(11,11,11,.7))}}
+/* home hero v2: spray-paint artwork, distressed italic headline, brush underline, crest glow */
+.hero:not(.page-hero){background:#080a0a url(../img/hero-bg.jpg) center bottom/cover no-repeat}
+.hero:not(.page-hero) h1{font-style:italic;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.hero:not(.page-hero) h1 span{color:var(--mint);display:inline-block;position:relative;padding-bottom:.16em}
+.hero:not(.page-hero) h1 span::after{content:"";position:absolute;left:0;right:-4%;bottom:0;height:.11em;background:var(--mint);clip-path:polygon(0 55%,6% 30%,22% 38%,45% 18%,70% 28%,100% 8%,97% 52%,80% 62%,52% 78%,28% 70%,8% 92%);opacity:.95}
+.hero:not(.page-hero) .badge{border-color:var(--mint);color:#e8fbf6}
+.hero:not(.page-hero) .hero-crest{filter:drop-shadow(0 0 34px rgba(190,231,203,.55)) drop-shadow(0 20px 40px rgba(0,0,0,.55))}
+.hero:not(.page-hero)::before{display:block;content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,10,.86) 0,rgba(8,10,10,.6) 38%,rgba(8,10,10,0) 64%);pointer-events:none}
+@media(max-width:900px){.hero:not(.page-hero)::before{background:linear-gradient(90deg,rgba(8,10,10,.9),rgba(8,10,10,.72))}}
+/* home hero v3: supplied artwork (crest is part of the picture) */
+.hero:not(.page-hero){background:#03090b url(../img/hero-bg.jpg) right bottom/cover no-repeat}
+.hero:not(.page-hero) .hero-crest{display:none}
+.hero:not(.page-hero)::before{background:linear-gradient(90deg,rgba(3,9,11,.55) 0,rgba(3,9,11,.25) 40%,rgba(3,9,11,0) 62%)}
+.hero:not(.page-hero) h1 span{color:var(--mint)}
+.hero:not(.page-hero) h1 span::after{background:var(--mint)}
+.hero:not(.page-hero) .badge{border-color:var(--mint)}
+@media(max-width:900px){.hero:not(.page-hero)::before{background:linear-gradient(90deg,rgba(3,9,11,.9),rgba(3,9,11,.62))}}
+/* "Since 1975" under the club name */
+.brand small{font-family:"Alex Brush",cursive;font-weight:400;text-transform:none;letter-spacing:0;font-size:1.2rem;line-height:1;margin-top:3px;color:var(--mint)}
+@media(max-width:560px){.brand small{font-size:1.05rem}}
+/* club name in the logo block */
+.brand{font-family:"Bebas Neue",var(--display);font-weight:700;font-size:1.95rem;letter-spacing:.05em}
+@media(max-width:560px){.brand{font-size:1.5rem}}
+@media(min-width:1291px) and (max-width:1420px){.brand{font-size:1.75rem}}
+/* "Since 1975" centred under the name, overlapping its lower edge */
+.brand>span{position:relative;display:block;line-height:1}
+.brand small{display:block;text-align:center;margin-top:-.34em;position:relative;z-index:2;text-shadow:0 0 5px #0a0a0b,0 0 2px #0a0a0b,0 1px 0 #0a0a0b;transform:rotate(-3deg)}
